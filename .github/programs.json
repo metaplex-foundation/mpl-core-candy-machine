@@ -8,13 +8,20 @@
       "manifest": "programs/candy-machine-core/program/Cargo.toml",
       "deploy": {
         "program_id": "CMACYFENjoBMHzapRXyo1JZkVS6EtaDDzkjMrmQLvr4J",
+        "spill_address": "botTxAkJhuCtNNn9xsH8fHJjzTkcN6XD4dR3R5hkzV2",
         "repo_visibility": "public",
         "clusters": {
           "devnet": {
-            "type": "direct"
+            "type": "squads",
+            "multisig": "Gs6jZWxXFvmZtBcyYr6fBXX5ikwRTemBDS4f6kFuB31U",
+            "vault": "Fsxr5WVKZZoeb7xgwTWRHymSRVGY9vk7m5B5GPu1KU59",
+            "program_index": 7
           },
           "mainnet-beta": {
-            "type": "direct"
+            "type": "squads",
+            "multisig": "EADFTJ9b6yPAqyRjhz1scirvWhggMSWTt1BgBjKgm5wT",
+            "vault": "bfQVv6niKVgEURYqQ1beJmiEQQN7MrvLRvk3mZGFubb",
+            "program_index": 7
           },
           "sonic-devnet": {
             "type": "direct"
@@ -38,13 +45,20 @@
       "manifest": "programs/candy-guard/program/Cargo.toml",
       "deploy": {
         "program_id": "CMAGAKJ67e9hRZgfC5SFTbZH8MgEmtqazKXjmkaJjWTJ",
+        "spill_address": "botTxAkJhuCtNNn9xsH8fHJjzTkcN6XD4dR3R5hkzV2",
         "repo_visibility": "public",
         "clusters": {
           "devnet": {
-            "type": "direct"
+            "type": "squads",
+            "multisig": "Gs6jZWxXFvmZtBcyYr6fBXX5ikwRTemBDS4f6kFuB31U",
+            "vault": "Fsxr5WVKZZoeb7xgwTWRHymSRVGY9vk7m5B5GPu1KU59",
+            "program_index": 8
           },
           "mainnet-beta": {
-            "type": "direct"
+            "type": "squads",
+            "multisig": "EADFTJ9b6yPAqyRjhz1scirvWhggMSWTt1BgBjKgm5wT",
+            "vault": "bfQVv6niKVgEURYqQ1beJmiEQQN7MrvLRvk3mZGFubb",
+            "program_index": 8
           },
           "sonic-devnet": {
             "type": "direct"
