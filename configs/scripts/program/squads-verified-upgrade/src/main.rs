@@ -2,6 +2,12 @@
 //! BPF program upgrade and the verified-build PDA write so the squads vault
 //! executes both atomically in one proposal.
 //!
+//! Atomicity holds only when the multisig runs the proposal with Squads v3
+//! `execute_transaction`. Squads v3 also lets a member run the stored
+//! instructions one at a time (`execute_instruction`); doing that would commit
+//! the upgrade before the verified-build write. This helper cannot enforce the
+//! choice, so operators must execute the bundle with `execute_transaction`.
+//!
 //! The bot key can only *create and activate* the proposal; the multisig still
 //! approves and executes. The guards below fail closed before anything is
 //! written on-chain.
@@ -316,28 +322,23 @@ fn extract_verified_build_instruction(
         .into());
     }
 
-    // The otter-verify build record is per-program (its PDA is derived from the
-    // program address), so the program being upgraded must appear in the
-    // instruction's accounts. This rejects a record exported for a different
-    // program.
-    let references_program = instruction
-        .accounts
-        .iter()
-        .any(|meta| &meta.pubkey == expected_program);
-    if !references_program {
+    // otter-verify's Initialize and Update accounts are
+    // [build_params, authority (signer), program_address, system_program], and
+    // the build-record PDA is derived from authority + program_address. Check
+    // those positions directly so a record exported for another program or
+    // signer (or with the accounts reordered) is rejected.
+    let authority = instruction.accounts.get(1);
+    if authority.map(|meta| (&meta.pubkey, meta.is_signer)) != Some((expected_uploader, true)) {
         return Err(format!(
-            "verified-build instruction does not reference the upgraded program {expected_program}"
+            "verified-build instruction account 1 must be uploader {expected_uploader} as a signer"
         )
         .into());
     }
 
-    let signs = instruction
-        .accounts
-        .iter()
-        .any(|meta| &meta.pubkey == expected_uploader && meta.is_signer);
-    if !signs {
+    let program = instruction.accounts.get(2);
+    if program.map(|meta| &meta.pubkey) != Some(expected_program) {
         return Err(format!(
-            "verified-build instruction does not require uploader {expected_uploader} as a signer"
+            "verified-build instruction account 2 must be the upgraded program {expected_program}"
         )
         .into());
     }
