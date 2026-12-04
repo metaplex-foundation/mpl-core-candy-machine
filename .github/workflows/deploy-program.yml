@@ -153,15 +153,12 @@ jobs:
          || inputs.program == 'candy-guard' && secrets.CORE_CANDY_GUARD_ID
          || '' }}
       DEPLOYER_KEYPAIR: >-
-        ${{ inputs.program == 'candy-machine-core' && inputs.cluster == 'devnet' && secrets.CORE_CANDY_MACHINE_CORE_DEPLOY_KEY
-         || inputs.program == 'candy-machine-core' && inputs.cluster == 'mainnet-beta' && secrets.CORE_CANDY_MACHINE_CORE_DEPLOY_KEY
-         || inputs.program == 'candy-machine-core' && startsWith(inputs.cluster, 'sonic') && secrets.CORE_CANDY_MACHINE_SONIC_DEPLOY_KEY
+        ${{ inputs.program == 'candy-machine-core' && startsWith(inputs.cluster, 'sonic') && secrets.CORE_CANDY_MACHINE_SONIC_DEPLOY_KEY
          || inputs.program == 'candy-machine-core' && startsWith(inputs.cluster, 'eclipse') && secrets.CORE_CANDY_MACHINE_ECLIPSE_DEPLOY_KEY
-         || inputs.program == 'candy-guard' && inputs.cluster == 'devnet' && secrets.CORE_CANDY_GUARD_DEPLOY_KEY
-         || inputs.program == 'candy-guard' && inputs.cluster == 'mainnet-beta' && secrets.CORE_CANDY_GUARD_DEPLOY_KEY
          || inputs.program == 'candy-guard' && startsWith(inputs.cluster, 'sonic') && secrets.CORE_CANDY_MACHINE_SONIC_DEPLOY_KEY
          || inputs.program == 'candy-guard' && startsWith(inputs.cluster, 'eclipse') && secrets.CORE_CANDY_MACHINE_ECLIPSE_DEPLOY_KEY
          || '' }}
+      SQUADS_BOT_KEY: ${{ secrets.SQUADS_BOT_KEY }}
     with:
       program: ${{ inputs.program }}
       cluster: ${{ inputs.cluster }}
