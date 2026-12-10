@@ -229,26 +229,26 @@ impl CandyGuardData {
     /// non-inlined function. Inlined into `load`, those copies made a stack frame of
     /// about 4.9 KB, over the 4 KB limit; with SBPF v3's contiguous stack frames the
     /// overflow corrupts the caller's frame instead of faulting.
+    ///
+    /// The helpers write straight into the final allocations (the returned `Box` and
+    /// the `groups` vector), so heap use is the same as a single-function loader: the
+    /// program's bump allocator never frees, and temporary boxes would add up.
     pub fn load(data: &[u8]) -> Result<Box<Self>> {
-        let default = Self::load_guard_set(data)?;
-        let mut cursor = default.size();
+        let mut candy_guard_data = Self::load_default(data)?;
+        let mut cursor = candy_guard_data.default.size();
 
         let group_counter = u32::from_le_bytes(*arrayref::array_ref![data, cursor, 4]);
         cursor += 4;
 
-        let groups = if group_counter > 0 {
+        if group_counter > 0 {
             let mut groups = Vec::with_capacity(group_counter as usize);
 
             for _i in 0..group_counter {
-                let group = Self::load_group(data, cursor)?;
-                cursor += MAX_LABEL_SIZE + group.guards.size();
-                groups.push(*group);
+                cursor += Self::load_group(data, cursor, &mut groups)?;
             }
 
-            Some(groups)
-        } else {
-            None
-        };
+            candy_guard_data.groups = Some(groups);
+        }
 
         // sanity check: the bytes read must match the data size
         if data.len() != cursor {
@@ -256,34 +256,30 @@ impl CandyGuardData {
             return err!(CandyGuardError::DeserializationError);
         }
 
-        Ok(Self::assemble(default, groups))
+        Ok(candy_guard_data)
     }
 
-    /// Deserializes one guard set straight into the heap.
+    /// Deserializes the default guard set into a new `CandyGuardData` with no groups.
     #[inline(never)]
-    fn load_guard_set(data: &[u8]) -> Result<Box<GuardSet>> {
-        Ok(Box::new(GuardSet::from_data(data)?.0))
-    }
-
-    /// Deserializes the group (label and guard set) that starts at `cursor`.
-    #[inline(never)]
-    fn load_group(data: &[u8], cursor: usize) -> Result<Box<Group>> {
-        let slice: &[u8] = &data[cursor..cursor + MAX_LABEL_SIZE];
-        let label =
-            String::from_utf8(slice.to_vec()).map_err(|_| CandyGuardError::DeserializationError)?;
-        let guards = Self::load_guard_set(&data[cursor + MAX_LABEL_SIZE..])?;
-        Ok(Box::new(Group {
-            label,
-            guards: *guards,
+    fn load_default(data: &[u8]) -> Result<Box<Self>> {
+        let (default, _) = GuardSet::from_data(data)?;
+        Ok(Box::new(Self {
+            default,
+            groups: None,
         }))
     }
 
+    /// Deserializes the group (label and guard set) that starts at `cursor`, appends
+    /// it to `groups` and returns the number of bytes read.
     #[inline(never)]
-    fn assemble(default: Box<GuardSet>, groups: Option<Vec<Group>>) -> Box<Self> {
-        Box::new(Self {
-            default: *default,
-            groups,
-        })
+    fn load_group(data: &[u8], cursor: usize, groups: &mut Vec<Group>) -> Result<usize> {
+        let slice: &[u8] = &data[cursor..cursor + MAX_LABEL_SIZE];
+        let label =
+            String::from_utf8(slice.to_vec()).map_err(|_| CandyGuardError::DeserializationError)?;
+        let (guards, _) = GuardSet::from_data(&data[cursor + MAX_LABEL_SIZE..])?;
+        let size = MAX_LABEL_SIZE + guards.size();
+        groups.push(Group { label, guards });
+        Ok(size)
     }
 
     pub fn active_set(data: &[u8], label: Option<String>) -> Result<Box<GuardSet>> {
