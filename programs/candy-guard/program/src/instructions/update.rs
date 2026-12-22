@@ -1,7 +1,6 @@
 use anchor_lang::prelude::*;
-use solana_program::{
-    entrypoint::MAX_PERMITTED_DATA_INCREASE, program::invoke, system_instruction,
-};
+use solana_program::{entrypoint::MAX_PERMITTED_DATA_INCREASE, program::invoke};
+use solana_system_interface::instruction as system_instruction;
 
 use crate::{
     errors::CandyGuardError,
@@ -68,7 +67,7 @@ pub fn update(ctx: Context<Update>, data: Vec<u8>) -> Result<()> {
         msg!("Account realloc by {} bytes", difference);
         // changes the account size to fit the size required by the guards
         // this means that the size can grow or shrink
-        account_info.realloc(data.account_size(), false)?;
+        account_info.resize(data.account_size())?;
     }
 
     // save the guards information to the account data and stores

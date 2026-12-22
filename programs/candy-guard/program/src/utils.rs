@@ -5,7 +5,7 @@ use solana_program::{
     program_pack::{IsInitialized, Pack},
     pubkey::PUBKEY_BYTES,
 };
-use spl_associated_token_account::get_associated_token_address;
+use spl_associated_token_account::address::get_associated_token_address;
 
 use crate::errors::CandyGuardError;
 
@@ -53,7 +53,7 @@ pub struct TokenTransferParams<'a: 'b, 'b> {
 }
 
 pub fn cmp_pubkeys(a: &Pubkey, b: &Pubkey) -> bool {
-    sol_memcmp(a.as_ref(), b.as_ref(), PUBKEY_BYTES) == 0
+    unsafe { sol_memcmp(a.as_ref(), b.as_ref(), PUBKEY_BYTES) == 0 }
 }
 
 pub fn assert_initialized<T: Pack + IsInitialized>(account_info: &AccountInfo) -> Result<T> {

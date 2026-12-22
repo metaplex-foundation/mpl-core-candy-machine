@@ -1,7 +1,8 @@
 use std::collections::BTreeMap;
 
-use anchor_lang::{prelude::*, solana_program::sysvar, Discriminator};
+use anchor_lang::{prelude::*, Discriminator};
 use mpl_core_candy_machine_core::CandyMachine;
+use solana_program::sysvar;
 use solana_program::{instruction::Instruction, program::invoke_signed};
 
 use crate::{
@@ -13,7 +14,7 @@ use crate::{
 use super::MintAccounts;
 
 pub fn mint_v1<'c, 'info>(
-    ctx: Context<'_, '_, 'c, 'info, MintV1<'info>>,
+    ctx: Context<'info, MintV1<'info>>,
     mint_args: Vec<u8>,
     label: Option<String>,
 ) -> Result<()>
@@ -167,7 +168,7 @@ fn cpi_mint(ctx: &EvaluationContext) -> Result<()> {
             plugins: ctx.plugins.to_vec(),
         },
     };
-    let arg_data = args.try_to_vec()?;
+    let arg_data = anchor_lang::prelude::borsh::to_vec(&args)?;
 
     let data = mpl_core_candy_machine_core::instruction::MintAsset::DISCRIMINATOR
         .to_vec()
@@ -261,7 +262,7 @@ pub struct MintV1<'info> {
     /// Instructions sysvar account.
     ///
     /// CHECK: account constraints checked in account trait
-    #[account(address = sysvar::instructions::id())]
+    #[account(address = sysvar::instructions::ID)]
     sysvar_instructions: UncheckedAccount<'info>,
 
     /// SlotHashes sysvar cluster data.

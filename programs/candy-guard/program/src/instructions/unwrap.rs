@@ -7,7 +7,7 @@ use mpl_core_candy_machine_core::{
 use crate::state::CandyGuard;
 
 pub fn unwrap(ctx: Context<Unwrap>) -> Result<()> {
-    let candy_machine_program = ctx.accounts.candy_machine_program.to_account_info();
+    let candy_machine_program = ctx.accounts.candy_machine_program.key();
     let candy_machine_authority = &ctx.accounts.candy_machine_authority;
 
     let update_ix = SetMintAuthority {

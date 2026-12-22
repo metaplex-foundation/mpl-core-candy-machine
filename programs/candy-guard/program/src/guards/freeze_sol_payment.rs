@@ -10,10 +10,8 @@ use mpl_core::{
 };
 use mpl_core_candy_machine_core::CandyMachine;
 
-use solana_program::{
-    program::{invoke, invoke_signed},
-    system_instruction, system_program,
-};
+use solana_program::program::{invoke, invoke_signed};
+use solana_system_interface::{instruction as system_instruction, program as system_program};
 
 use crate::{
     errors::CandyGuardError,
@@ -59,7 +57,7 @@ impl Guard for FreezeSolPayment {
     ///  * thaw
     ///  * unlock funds
     fn instruction<'c, 'info>(
-        ctx: &Context<'_, '_, 'c, 'info, Route<'info>>,
+        ctx: &Context<'info, Route<'info>>,
         route_context: RouteContext<'info>,
         data: Vec<u8>,
     ) -> Result<()>
@@ -360,7 +358,7 @@ where
 
 /// Helper function to initialize the freeze pda.
 pub fn initialize_freeze<'c, 'info>(
-    ctx: &Context<'_, '_, 'c, 'info, Route<'info>>,
+    ctx: &Context<'info, Route<'info>>,
     route_context: RouteContext,
     data: Vec<u8>,
     destination: Pubkey,
@@ -465,7 +463,7 @@ where
 
 /// Helper function to thaw an nft.
 pub fn thaw_nft<'c, 'info>(
-    ctx: &Context<'_, '_, 'c, 'info, Route<'info>>,
+    ctx: &Context<'info, Route<'info>>,
     route_context: RouteContext,
     _data: Vec<u8>,
 ) -> Result<()>
@@ -573,7 +571,7 @@ where
 
 /// Helper function to unlock funds.
 fn unlock_funds<'c, 'info>(
-    ctx: &Context<'_, '_, 'c, 'info, Route<'info>>,
+    ctx: &Context<'info, Route<'info>>,
     route_context: RouteContext,
     _data: Vec<u8>,
 ) -> Result<()>

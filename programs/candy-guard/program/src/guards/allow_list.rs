@@ -1,5 +1,6 @@
 use anchor_lang::system_program;
-use solana_program::{program::invoke_signed, system_instruction};
+use solana_program::program::invoke_signed;
+use solana_system_interface::instruction as system_instruction;
 
 use crate::{
     instructions::Route,
@@ -31,10 +32,12 @@ impl AllowList {
         for proof_element in proof.iter() {
             if computed_hash <= *proof_element {
                 // hash (current computed hash + current element of the proof)
-                computed_hash = solana_program::keccak::hashv(&[&computed_hash, proof_element]).0
+                computed_hash =
+                    solana_program::keccak::hashv(&[&computed_hash, proof_element]).to_bytes()
             } else {
                 // hash (current element of the proof + current computed hash)
-                computed_hash = solana_program::keccak::hashv(&[proof_element, &computed_hash]).0;
+                computed_hash =
+                    solana_program::keccak::hashv(&[proof_element, &computed_hash]).to_bytes();
             }
         }
         // check if the computed hash (root) is equal to the provided root
@@ -60,7 +63,7 @@ impl Guard for AllowList {
     ///   1. `[]` System program account.
     ///   2. `[optional]` Minter account.
     fn instruction<'c, 'info>(
-        ctx: &Context<'_, '_, '_, 'info, Route<'info>>,
+        ctx: &Context<'info, Route<'info>>,
         route_context: RouteContext<'info>,
         data: Vec<u8>,
     ) -> Result<()>
@@ -116,7 +119,7 @@ impl Guard for AllowList {
             return err!(CandyGuardError::AllowedListNotEnabled);
         };
 
-        if !Self::verify(&merkle_proof[..], merkle_root, &leaf.0) {
+        if !Self::verify(&merkle_proof[..], merkle_root, &leaf.to_bytes()) {
             return err!(CandyGuardError::AddressNotFoundInAllowedList);
         }
 
@@ -170,7 +173,7 @@ impl Guard for AllowList {
         let mut proof = AllowListProof::try_from_slice(&account_data)?;
         proof.timestamp = Clock::get()?.unix_timestamp;
         // saves the changes back to the pda
-        let data = &mut proof.try_to_vec().unwrap();
+        let data = &mut anchor_lang::prelude::borsh::to_vec(&proof).unwrap();
         account_data[0..data.len()].copy_from_slice(data);
 
         Ok(())

@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
-use solana_program::{program::invoke_signed, system_instruction};
+use solana_program::program::invoke_signed;
+use solana_system_interface::instruction as system_instruction;
 
 use super::*;
 use crate::{
@@ -174,7 +175,7 @@ impl Condition for AssetMintLimit {
         let mut mint_counter = AssetMintCounter::try_from_slice(&account_data)?;
         mint_counter.count += 1;
         // saves the changes back to the pda
-        let data = &mut mint_counter.try_to_vec().unwrap();
+        let data = &mut anchor_lang::prelude::borsh::to_vec(&mint_counter).unwrap();
         account_data[0..data.len()].copy_from_slice(data);
 
         Ok(())

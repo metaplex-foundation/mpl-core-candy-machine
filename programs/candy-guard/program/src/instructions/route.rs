@@ -93,7 +93,7 @@ use unchecked_account::UncheckedAccount;
 /// empty candy guard and candy machine accounts and it is up to individual guard
 /// instructions to validate whether the instruction can be executed or not.
 pub fn route<'c, 'info>(
-    ctx: Context<'_, '_, 'c, 'info, Route<'info>>,
+    ctx: Context<'info, Route<'info>>,
     args: RouteArgs,
     label: Option<String>,
 ) -> Result<()>

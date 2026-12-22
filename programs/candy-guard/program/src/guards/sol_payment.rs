@@ -1,6 +1,7 @@
 use super::*;
 
-use solana_program::{program::invoke, system_instruction};
+use solana_program::program::invoke;
+use solana_system_interface::instruction as system_instruction;
 
 use crate::{errors::CandyGuardError, state::GuardType, utils::assert_keys_equal};
 

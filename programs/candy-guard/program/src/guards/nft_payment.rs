@@ -73,7 +73,10 @@ impl Condition for NftPayment {
         let destination_ata = try_get_account_info(ctx.accounts.remaining, index + 4)?;
 
         let spl_ata_program = try_get_account_info(ctx.accounts.remaining, index + 5)?;
-        assert_keys_equal(spl_ata_program.key, &spl_associated_token_account::ID)?;
+        assert_keys_equal(
+            spl_ata_program.key,
+            &spl_associated_token_account::program::ID,
+        )?;
 
         ctx.account_cursor += 3;
 
@@ -85,7 +88,7 @@ impl Condition for NftPayment {
                 spl_token::ID.as_ref(),
                 nft_mint.key.as_ref(),
             ],
-            &spl_associated_token_account::ID,
+            &spl_associated_token_account::program::ID,
         );
 
         assert_keys_equal(destination_ata.key, &ata)?;
