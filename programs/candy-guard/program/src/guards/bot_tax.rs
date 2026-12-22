@@ -1,6 +1,5 @@
-use solana_program::{
-    program::invoke, system_instruction, sysvar::instructions::get_instruction_relative,
-};
+use solana_program::{program::invoke, sysvar::instructions::get_instruction_relative};
+use solana_system_interface::instruction as system_instruction;
 
 use super::{
     program_gate::{verify_programs, DEFAULT_PROGRAMS},

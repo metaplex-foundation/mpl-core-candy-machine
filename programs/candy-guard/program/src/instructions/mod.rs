@@ -52,6 +52,6 @@ pub struct AssociatedToken;
 
 impl anchor_lang::Id for AssociatedToken {
     fn id() -> Pubkey {
-        spl_associated_token_account::ID
+        spl_associated_token_account::program::ID
     }
 }

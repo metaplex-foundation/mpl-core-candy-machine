@@ -88,7 +88,7 @@ pub mod candy_machine_core {
     ///   10. `[optional]` Instructions sysvar account
     ///   11. `[]` SlotHashes sysvar cluster data.
     pub fn mint_asset<'info>(
-        ctx: Context<'_, '_, '_, 'info, MintAsset<'info>>,
+        ctx: Context<'info, MintAsset<'info>>,
         args: MintAssetArgs,
     ) -> Result<()> {
         instructions::mint_asset(ctx, args)

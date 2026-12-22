@@ -29,7 +29,7 @@ pub(crate) struct MintAccounts<'info> {
 }
 
 pub fn mint_asset<'info>(
-    ctx: Context<'_, '_, '_, 'info, MintAsset<'info>>,
+    ctx: Context<'info, MintAsset<'info>>,
     mint_args: MintAssetArgs,
 ) -> Result<()> {
     let accounts = MintAccounts {
@@ -302,7 +302,7 @@ pub struct MintAsset<'info> {
     /// Instructions sysvar account.
     ///
     /// CHECK: account constraints checked in account trait
-    #[account(address = sysvar::instructions::id())]
+    #[account(address = sysvar::instructions::ID)]
     sysvar_instructions: UncheckedAccount<'info>,
 
     /// SlotHashes sysvar cluster data.

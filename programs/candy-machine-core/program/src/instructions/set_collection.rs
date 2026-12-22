@@ -1,4 +1,5 @@
-use anchor_lang::{prelude::*, solana_program::sysvar};
+use anchor_lang::prelude::*;
+use solana_program::sysvar;
 
 use crate::{
     approve_asset_collection_delegate, cmp_pubkeys, constants::AUTHORITY_SEED,
@@ -109,6 +110,6 @@ pub struct SetCollection<'info> {
     /// Instructions sysvar account.
     ///
     /// CHECK: account constraints checked in account trait
-    #[account(address = sysvar::instructions::id())]
+    #[account(address = sysvar::instructions::ID)]
     sysvar_instructions: UncheckedAccount<'info>,
 }

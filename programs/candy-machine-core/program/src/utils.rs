@@ -47,7 +47,7 @@ pub struct AssociatedToken;
 
 impl anchor_lang::Id for AssociatedToken {
     fn id() -> Pubkey {
-        spl_associated_token_account::id()
+        spl_associated_token_account::program::ID
     }
 }
 
@@ -180,7 +180,7 @@ pub fn get_config_count(data: &[u8]) -> Result<usize> {
 }
 
 pub fn cmp_pubkeys(a: &Pubkey, b: &Pubkey) -> bool {
-    sol_memcmp(a.as_ref(), b.as_ref(), PUBKEY_BYTES) == 0
+    unsafe { sol_memcmp(a.as_ref(), b.as_ref(), PUBKEY_BYTES) == 0 }
 }
 
 /// Return a padded string up to the specified length. If the specified

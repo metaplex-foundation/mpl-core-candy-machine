@@ -4,10 +4,10 @@ use anchor_lang::AccountsClose;
 use solana_program::{
     program::{invoke, invoke_signed},
     program_pack::Pack,
-    system_instruction, system_program,
 };
+use solana_system_interface::{instruction as system_instruction, program as system_program};
 use spl_associated_token_account::{
-    get_associated_token_address, instruction::create_associated_token_account,
+    address::get_associated_token_address, instruction::create_associated_token_account,
 };
 use spl_token::{instruction::close_account, state::Account as TokenAccount};
 
@@ -56,7 +56,7 @@ impl Guard for FreezeTokenPayment {
     ///  * thaw
     ///  * unlock funds
     fn instruction<'c, 'info>(
-        ctx: &Context<'_, '_, 'c, 'info, Route<'info>>,
+        ctx: &Context<'info, Route<'info>>,
         route_context: RouteContext<'info>,
         data: Vec<u8>,
     ) -> Result<()>
@@ -123,7 +123,7 @@ impl Guard for FreezeTokenPayment {
                 let associate_token_program = try_get_account_info(ctx.remaining_accounts, 6)?;
                 assert_keys_equal(
                     associate_token_program.key,
-                    &spl_associated_token_account::ID,
+                    &spl_associated_token_account::program::ID,
                 )?;
 
                 let destination_ata = try_get_account_info(ctx.remaining_accounts, 7)?;
@@ -307,7 +307,7 @@ impl Condition for FreezeTokenPayment {
 
 // Helper function to unlocks frozen funds.
 fn unlock_funds<'c, 'info>(
-    ctx: &Context<'_, '_, 'c, 'info, Route<'info>>,
+    ctx: &Context<'info, Route<'info>>,
     route_context: RouteContext<'info>,
 ) -> Result<()>
 where

@@ -1,8 +1,8 @@
 use solana_program::{
     pubkey,
     serialize_utils::{read_pubkey, read_u16},
-    system_program,
 };
+use solana_system_interface::program as system_program;
 
 use super::*;
 use crate::{errors::CandyGuardError, state::GuardType, utils::cmp_pubkeys};
@@ -13,7 +13,7 @@ pub static DEFAULT_PROGRAMS: &[Pubkey] = &[
     mpl_core_candy_machine_core::ID,
     system_program::ID,
     spl_token::ID,
-    spl_associated_token_account::ID,
+    spl_associated_token_account::program::ID,
     pubkey!("ComputeBudget111111111111111111111111111111"),
     pubkey!("SysExL2WDyJi9aRZrXorrjHJut3JwHQ7R9bTyctbNNG"),
 ];

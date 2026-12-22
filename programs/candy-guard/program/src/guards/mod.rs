@@ -60,6 +60,7 @@ mod end_date;
 mod freeze_sol_payment;
 mod freeze_token_payment;
 mod gatekeeper;
+mod gateway;
 mod mint_limit;
 mod nft_burn;
 mod nft_gate;
@@ -134,7 +135,7 @@ pub trait Guard: Condition + AnchorSerialize + AnchorDeserialize {
     /// Executes an instruction. This function is called from the `route` instruction
     /// handler.
     fn instruction<'c, 'info>(
-        _ctx: &Context<'_, '_, 'c, 'info, Route<'info>>,
+        _ctx: &Context<'info, Route<'info>>,
         _route_context: RouteContext<'info>,
         _data: Vec<u8>,
     ) -> Result<()>

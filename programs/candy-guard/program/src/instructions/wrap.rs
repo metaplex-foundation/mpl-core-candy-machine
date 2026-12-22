@@ -12,7 +12,7 @@ pub fn wrap(ctx: Context<Wrap>) -> Result<()> {
     let seeds = [SEED, &candy_guard.base.to_bytes(), &[candy_guard.bump]];
     let signer = [&seeds[..]];
 
-    let candy_machine_program = ctx.accounts.candy_machine_program.to_account_info();
+    let candy_machine_program = ctx.accounts.candy_machine_program.key();
     let update_ix = SetMintAuthority {
         candy_machine: ctx.accounts.candy_machine.to_account_info(),
         authority: ctx.accounts.candy_machine_authority.to_account_info(),

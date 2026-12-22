@@ -1,13 +1,11 @@
-use solana_gateway::{instruction::expire_token, state::get_expire_address_with_seed, Gateway};
 use solana_program::program::invoke;
 
 use crate::{state::GuardType, utils::assert_keys_equal};
 
-use super::*;
-
-// The program ID (not exported from the gateway integration crate).
-const GATEWAY_PROGRAM_ID: Pubkey =
-    solana_program::pubkey!("gatem74V238djXdzWnJf94Wo1DcnuGkfijbf3AuBhfs");
+use super::{
+    gateway::{expire_token, find_expire_address, verify_gateway_token, GATEWAY_PROGRAM_ID},
+    *,
+};
 
 /// Guard that validates if the payer of the transaction has a token from a specified
 /// gateway network — in most cases, a token after completing a captcha challenge.
@@ -54,13 +52,13 @@ impl Condition for Gatekeeper {
 
         // splits up verify and burn: we verify everything regardless of whether
         // it should be burned or not
-        Gateway::verify_gateway_token_account_info(
+        if !verify_gateway_token(
             gateway_token_account,
             ctx.accounts.minter.key,
             &self.gatekeeper_network,
-            None,
-        )
-        .map_err(|_| error!(CandyGuardError::GatewayTokenInvalid))?;
+        )? {
+            return err!(CandyGuardError::GatewayTokenInvalid);
+        }
 
         if self.expire_on_use {
             // if expire on use is true, two more accounts are needed.
@@ -71,7 +69,7 @@ impl Condition for Gatekeeper {
             let expiry_key = try_get_account_info(ctx.accounts.remaining, gateway_index + 2)?.key;
             // increment counter for next guard
             ctx.account_cursor += 2;
-            let expected_expiry_key = get_expire_address_with_seed(&self.gatekeeper_network).0;
+            let expected_expiry_key = find_expire_address(&self.gatekeeper_network);
             assert_keys_equal(expiry_key, &expected_expiry_key)?;
         }
 
@@ -96,7 +94,8 @@ impl Condition for Gatekeeper {
                 &expire_token(
                     *gateway_token_info.key,
                     *ctx.accounts.minter.key,
-                    self.gatekeeper_network,
+                    &self.gatekeeper_network,
+                    *expiry_info.key,
                 ),
                 &[
                     gateway_token_info.to_account_info(),

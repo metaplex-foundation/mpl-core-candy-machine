@@ -1,4 +1,5 @@
-use anchor_lang::{prelude::*, solana_program::sysvar, Discriminator};
+use anchor_lang::{prelude::*, Discriminator};
+use solana_program::sysvar;
 
 use crate::{
     approve_asset_collection_delegate,
@@ -21,8 +22,8 @@ pub fn initialize(ctx: Context<Initialize>, data: CandyMachineData) -> Result<()
     // validates the config lines settings
     candy_machine.data.validate()?;
 
-    let mut struct_data = CandyMachine::discriminator().try_to_vec().unwrap();
-    struct_data.append(&mut candy_machine.try_to_vec().unwrap());
+    let mut struct_data = CandyMachine::DISCRIMINATOR.to_vec();
+    struct_data.append(&mut anchor_lang::prelude::borsh::to_vec(&candy_machine).unwrap());
 
     let mut account_data = candy_machine_account.data.borrow_mut();
     account_data[0..struct_data.len()].copy_from_slice(&struct_data);
@@ -45,6 +46,16 @@ pub fn initialize(ctx: Context<Initialize>, data: CandyMachineData) -> Result<()
     approve_asset_collection_delegate(delegate_accounts)
 }
 
+/// Whether the account discriminator is still zero, i.e. the account has not been
+/// initialized. Equivalent to the `zero` constraint, which Anchor only supports on
+/// types with a discriminator.
+fn is_uninitialized(account: &AccountInfo) -> Result<bool> {
+    let data = account.try_borrow_data()?;
+    Ok(data
+        .get(..CandyMachine::DISCRIMINATOR.len())
+        .is_some_and(|discriminator| discriminator.iter().all(|byte| *byte == 0)))
+}
+
 /// Initializes a new candy machine.
 #[derive(Accounts)]
 #[instruction(data: CandyMachineData)]
@@ -54,9 +65,9 @@ pub struct Initialize<'info> {
     ///
     /// CHECK: account constraints checked in account trait
     #[account(
-        zero,
-        rent_exempt = skip,
-        constraint = candy_machine.to_account_info().owner == __program_id && candy_machine.to_account_info().data_len() >= data.get_space_for_candy()?
+        mut,
+        constraint = is_uninitialized(&candy_machine)? @ ErrorCode::ConstraintZero,
+        constraint = candy_machine.to_account_info().owner == &crate::ID && candy_machine.to_account_info().data_len() >= data.get_space_for_candy()?
     )]
     candy_machine: UncheckedAccount<'info>,
 
@@ -102,6 +113,6 @@ pub struct Initialize<'info> {
     /// Instructions sysvar account.
     ///
     /// CHECK: account constraint checked in account trait
-    #[account(address = sysvar::instructions::id())]
+    #[account(address = sysvar::instructions::ID)]
     sysvar_instructions: UncheckedAccount<'info>,
 }
